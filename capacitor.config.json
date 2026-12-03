@@ -1,0 +1,8 @@
+{
+  "appId": "com.mohamadattar.last5cards",
+  "appName": "کارت زرد ۵ بازی اخیر",
+  "webDir": "www",
+  "server": {
+    "androidScheme": "https"
+  }
+}
