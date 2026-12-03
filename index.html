@@ -1,0 +1,557 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>آمار کارت زرد ۵ بازی اخیر تیم‌ها | football-data.co.uk</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <style>
+    body {
+      font-family: 'Inter', 'Tahoma', system-ui, -apple-system, 'Segoe UI', sans-serif;
+      background-color: #090d16;
+      color: #e2e8f0;
+    }
+    .tabular-nums { font-variant-numeric: tabular-nums; }
+    .card-surface {
+      background: rgba(15, 23, 42, 0.88);
+      border: 1px solid rgba(51, 65, 85, 0.7);
+    }
+    .custom-scroll::-webkit-scrollbar { width: 6px; height: 6px; }
+    .custom-scroll::-webkit-scrollbar-track { background: #0f172a; }
+    .custom-scroll::-webkit-scrollbar-thumb { background: #334155; border-radius: 999px; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- Toast -->
+  <div id="toast-box" class="fixed bottom-4 left-4 z-50 flex flex-col gap-2 max-w-sm"></div>
+
+  <!-- Header -->
+  <header class="sticky top-0 z-30 bg-slate-950/95 backdrop-blur border-b border-slate-800">
+    <div class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-black border border-amber-400/60 flex items-center justify-center shrink-0">
+          <div class="w-4 h-6 rounded-sm bg-yellow-400 -rotate-6 shadow-md shadow-yellow-400/40"></div>
+        </div>
+        <div>
+          <h1 class="text-base sm:text-lg font-bold text-white leading-tight">رتبه‌بندی کارت زرد ۵ بازی اخیر تیم‌ها</h1>
+          <p class="text-xs text-slate-400">منبع مستقیم: football-data.co.uk (همه لیگ‌های دارای آمار کارت زرد با تاریخ دقیق)</p>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2">
+        <span id="status-pill" class="inline-flex items-center gap-1.5 text-xs px-2.5 py-1 rounded-full bg-slate-800 text-slate-300 border border-slate-700">
+          <span id="status-dot" class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span>
+          <span id="status-text">در حال بارگذاری داده...</span>
+        </span>
+        <button id="btn-refresh" type="button" class="bg-amber-400 hover:bg-amber-300 text-slate-950 font-semibold text-xs px-3 py-1.5 rounded-lg transition">
+          بروزرسانی
+        </button>
+        <button id="btn-open-csv" type="button" class="bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 text-xs px-3 py-1.5 rounded-lg transition">
+          آپلود CSV / تنظیم مخزن
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 py-4">
+    <!-- KPI Strip -->
+    <section class="grid grid-cols-2 lg:grid-cols-4 gap-3 mb-4">
+      <div class="card-surface rounded-xl p-3">
+        <div class="text-xs text-slate-400">تعداد لیگ‌های فعال</div>
+        <div id="kpi-leagues" class="text-2xl font-bold text-white mt-0.5 tabular-nums">0</div>
+      </div>
+      <div class="card-surface rounded-xl p-3">
+        <div class="text-xs text-slate-400">تعداد تیم‌های نمایش‌داده‌شده</div>
+        <div id="kpi-teams" class="text-2xl font-bold text-amber-400 mt-0.5 tabular-nums">0</div>
+      </div>
+      <div class="card-surface rounded-xl p-3">
+        <div class="text-xs text-slate-400">پرکارت‌ترین تیم (۵ بازی اخیر)</div>
+        <div id="kpi-top-team" class="text-sm font-bold text-rose-400 mt-1.5 truncate">---</div>
+      </div>
+      <div class="card-surface rounded-xl p-3">
+        <div class="text-xs text-slate-400">آخرین تاریخ ثبت‌شده</div>
+        <div id="kpi-latest-date" class="text-base font-bold text-emerald-400 mt-1 tabular-nums">---</div>
+      </div>
+    </section>
+
+    <!-- Controls Bar -->
+    <section class="card-surface rounded-xl p-3 mb-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-2.5 items-center">
+      <div class="lg:col-span-3">
+        <label for="filter-league" class="block text-xs text-slate-400 mb-1">انتخاب لیگ</label>
+        <select id="filter-league" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-slate-100 focus:outline-none focus:border-amber-400">
+          <option value="ALL">همه لیگ‌های موجود (رتبه‌بندی سراسری)</option>
+        </select>
+      </div>
+
+      <div class="lg:col-span-4">
+        <label for="sort-by" class="block text-xs text-slate-400 mb-1">مرتب‌سازی بر اساس</label>
+        <select id="sort-by" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-slate-100 focus:outline-none focus:border-amber-400">
+          <option value="teamYc5_desc">بیشترین کارت زرد خود تیم (۵ بازی اخیر)</option>
+          <option value="teamYc5_asc">کمترین کارت زرد خود تیم (۵ بازی اخیر)</option>
+          <option value="totalYc5_desc">بیشترین کل کارت زرد بازی (تیم + حریف)</option>
+          <option value="totalYc5_asc">کمترین کل کارت زرد بازی (تیم + حریف)</option>
+          <option value="oppYc5_desc">بیشترین کارت زرد حریفان مقابل این تیم</option>
+          <option value="latestDate_desc">جدیدترین تاریخ بازی انجام‌شده</option>
+        </select>
+      </div>
+
+      <div class="lg:col-span-3">
+        <label for="search-team" class="block text-xs text-slate-400 mb-1">جستجوی نام تیم</label>
+        <input id="search-team" type="text" placeholder="مثلاً Arsenal یا Getafe..." class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-slate-100 placeholder-slate-500 focus:outline-none focus:border-amber-400">
+      </div>
+
+      <div class="lg:col-span-2 flex items-end h-full pt-4">
+        <label class="inline-flex items-center gap-2 text-xs text-slate-300 cursor-pointer select-none">
+          <input id="only-full-5" type="checkbox" checked class="w-4 h-4 accent-amber-400 rounded">
+          <span>فقط ۵ بازی کامل</span>
+        </label>
+      </div>
+    </section>
+
+    <!-- Main Layout: Teams Table + Exact 5-Match Date Inspector -->
+    <section class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+      <!-- Ranked Table -->
+      <div class="lg:col-span-7 card-surface rounded-xl overflow-hidden">
+        <div class="px-4 py-2.5 border-b border-slate-800 flex items-center justify-between text-xs text-slate-400">
+          <span>برای مشاهده تاریخ دقیق ۵ بازی اخیر، روی هر تیم بزنید</span>
+          <span id="table-count-label" class="tabular-nums">0 تیم</span>
+        </div>
+        <div class="overflow-x-auto custom-scroll max-h-[68vh]">
+          <table class="w-full text-right text-xs">
+            <thead class="sticky top-0 bg-slate-950/95 text-slate-400 border-b border-slate-800">
+              <tr>
+                <th class="py-2.5 px-2.5 font-medium">#</th>
+                <th class="py-2.5 px-2.5 font-medium">تیم و لیگ</th>
+                <th class="py-2.5 px-2.5 font-medium text-center">کارت تیم (۵ بازی)</th>
+                <th class="py-2.5 px-2.5 font-medium text-center">کل کارت بازی</th>
+                <th class="py-2.5 px-2.5 font-medium text-center">روند ۵ بازی (جدید ← قدیم)</th>
+                <th class="py-2.5 px-2.5 font-medium text-left">آخرین بازی</th>
+              </tr>
+            </thead>
+            <tbody id="teams-tbody" class="divide-y divide-slate-800/70"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Selected Team 5-Match Inspector -->
+      <div class="lg:col-span-5 card-surface rounded-xl p-4 lg:sticky lg:top-20">
+        <div class="flex items-start justify-between gap-2 pb-3 border-b border-slate-800">
+          <div>
+            <div class="text-xs text-amber-400 font-medium">جزئیات دقیق ۵ بازی اخیر (مرتب‌شده بر اساس تاریخ)</div>
+            <h2 id="ins-team" class="text-base font-bold text-white mt-0.5">یک تیم را انتخاب کنید</h2>
+            <div id="ins-meta" class="text-xs text-slate-400 mt-0.5">---</div>
+          </div>
+          <span id="ins-season" class="text-xs px-2 py-0.5 rounded bg-slate-800 text-slate-300 border border-slate-700 shrink-0">---</span>
+        </div>
+
+        <div class="grid grid-cols-3 gap-2 my-3">
+          <div class="bg-slate-900/90 rounded-lg p-2.5 text-center border border-slate-800">
+            <div class="text-xs text-slate-400">کارت خود تیم</div>
+            <div id="ins-team-yc" class="text-xl font-bold text-amber-400 mt-0.5 tabular-nums">0</div>
+            <div id="ins-team-avg" class="text-xs text-slate-500 tabular-nums">میانگین: 0</div>
+          </div>
+          <div class="bg-slate-900/90 rounded-lg p-2.5 text-center border border-slate-800">
+            <div class="text-xs text-slate-400">کارت حریفان</div>
+            <div id="ins-opp-yc" class="text-xl font-bold text-sky-400 mt-0.5 tabular-nums">0</div>
+            <div class="text-xs text-slate-500">در ۵ بازی اخیر</div>
+          </div>
+          <div class="bg-slate-900/90 rounded-lg p-2.5 text-center border border-slate-800">
+            <div class="text-xs text-slate-400">کل کارت مسابقات</div>
+            <div id="ins-total-yc" class="text-xl font-bold text-rose-400 mt-0.5 tabular-nums">0</div>
+            <div id="ins-total-avg" class="text-xs text-slate-500 tabular-nums">میانگین: 0</div>
+          </div>
+        </div>
+
+        <div class="text-xs text-slate-400 mb-2 flex items-center justify-between">
+          <span>بازه تاریخ دقیق ۵ بازی اخیر:</span>
+          <span id="ins-date-span" class="text-emerald-400 font-medium tabular-nums" dir="ltr">---</span>
+        </div>
+
+        <div class="overflow-x-auto rounded-lg border border-slate-800">
+          <table class="w-full text-right text-xs">
+            <thead class="bg-slate-900 text-slate-400 border-b border-slate-800">
+              <tr>
+                <th class="py-2 px-2 font-medium">تاریخ دقیق</th>
+                <th class="py-2 px-2 font-medium">حریف</th>
+                <th class="py-2 px-2 font-medium text-center">نتیجه</th>
+                <th class="py-2 px-2 font-medium text-center">کارت تیم</th>
+                <th class="py-2 px-2 font-medium text-center">کل بازی</th>
+              </tr>
+            </thead>
+            <tbody id="ins-matches-body" class="divide-y divide-slate-800/70 bg-slate-950/60"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Modal: Repo Config & Manual CSV Upload -->
+  <div id="modal-csv" class="fixed inset-0 z-40 bg-slate-950/80 backdrop-blur-sm hidden items-center justify-center p-4">
+    <div class="card-surface rounded-2xl max-w-md w-full p-5">
+      <div class="flex items-center justify-between pb-3 border-b border-slate-800 mb-4">
+        <h3 class="text-sm font-bold text-white">تنظیم مخزن گیت‌هاب یا آپلود مستقیم CSV</h3>
+        <button id="btn-close-csv" type="button" class="text-xs px-2.5 py-1 rounded-lg bg-slate-800 text-slate-300 hover:text-white">بستن</button>
+      </div>
+
+      <div class="space-y-4 text-xs">
+        <div class="bg-slate-900/90 p-3 rounded-xl border border-slate-800 space-y-2">
+          <div class="font-semibold text-amber-400">۱. آدرس مخزن گیت‌هاب (برای خواندن خودکار data/teams_last5.json)</div>
+          <input id="in-repo-slug" type="text" placeholder="مثلاً mohamadattarsani30-bit/last5-yellow-cards" dir="ltr" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-slate-100 text-left">
+          <button id="btn-save-repo" type="button" class="w-full bg-amber-400 hover:bg-amber-300 text-slate-950 font-semibold py-2 rounded-lg transition">ذخیره و دریافت خودکار از گیت‌هاب</button>
+        </div>
+
+        <div class="bg-slate-900/90 p-3 rounded-xl border border-slate-800 space-y-2">
+          <div class="font-semibold text-emerald-400">۲. آپلود مستقیم فایل CSV از football-data.co.uk (تست آفلاین)</div>
+          <p class="text-slate-400">اگر فایل CSV یک لیگ (مثلاً E0.csv یا SP1.csv) را روی گوشی دارید، مستقیم اینجا انتخاب کنید تا ۵ بازی اخیر هر تیم با تاریخ دقیق محاسبه شود.</p>
+          <input id="in-csv-file" type="file" accept=".csv,text/csv" class="w-full text-slate-300 file:ml-2 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:bg-slate-800 file:text-amber-300 file:text-xs">
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const state = {
+      teams: [],
+      leagues: [],
+      updatedAt: '',
+      selectedLeague: 'ALL',
+      sortBy: 'teamYc5_desc',
+      search: '',
+      onlyFull5: true,
+      selectedTeamId: null,
+      repoSlug: 'mohamadattarsani30-bit/last5-yellow-cards'
+    };
+
+    try {
+      const saved = localStorage.getItem('last5_repo_slug');
+      if (saved) state.repoSlug = saved;
+    } catch (e) {}
+
+    function showToast(msg, type = 'info') {
+      const box = document.getElementById('toast-box');
+      const el = document.createElement('div');
+      const cls = {
+        success: 'bg-emerald-950/95 border-emerald-500/50 text-emerald-200',
+        warn: 'bg-amber-950/95 border-amber-500/50 text-amber-200',
+        error: 'bg-rose-950/95 border-rose-500/50 text-rose-200',
+        info: 'bg-slate-800 border-slate-600 text-slate-100'
+      }[type] || 'bg-slate-800 border-slate-600 text-slate-100';
+      el.className = `px-3.5 py-2.5 rounded-xl border text-xs shadow-lg ${cls}`;
+      el.textContent = msg;
+      box.appendChild(el);
+      setTimeout(() => el.remove(), 4000);
+    }
+
+    function setStatus(mode, text) {
+      document.getElementById('status-text').textContent = text;
+      const dot = document.getElementById('status-dot');
+      dot.className = 'w-2 h-2 rounded-full ' + (
+        mode === 'ok' ? 'bg-emerald-400' :
+        mode === 'loading' ? 'bg-amber-400 animate-pulse' : 'bg-rose-400'
+      );
+    }
+
+    function getCardColor(yc) {
+      if (yc >= 4) return 'bg-rose-500/25 text-rose-300 border-rose-500/50';
+      if (yc >= 2) return 'bg-amber-500/20 text-amber-300 border-amber-500/40';
+      return 'bg-emerald-500/15 text-emerald-300 border-emerald-500/40';
+    }
+
+    async function loadData() {
+      setStatus('loading', 'در حال دریافت data/teams_last5.json...');
+      const ts = Date.now();
+      const slug = state.repoSlug.replace(/^https?:\/\/github\.com\//, '').replace(/\/$/, '');
+      const urls = [
+        `./data/teams_last5.json?t=${ts}`,
+        `https://cdn.jsdelivr.net/gh/${slug}@main/data/teams_last5.json?t=${ts}`,
+        `https://raw.githubusercontent.com/${slug}/main/data/teams_last5.json?t=${ts}`
+      ];
+
+      for (const u of urls) {
+        try {
+          const r = await fetch(u, { cache: 'no-store' });
+          if (!r.ok) continue;
+          const json = await r.json();
+          if (Array.isArray(json.teams) && json.teams.length > 0) {
+            state.teams = json.teams;
+            state.leagues = Array.isArray(json.leagues) ? json.leagues : [];
+            state.updatedAt = json.updatedAt || '';
+            state.selectedTeamId = state.teams[0]?.id || null;
+            setStatus('ok', `متصل (${state.teams.length} تیم / ${state.leagues.length} لیگ)`);
+            populateLeagueSelect();
+            renderAll();
+            return;
+          }
+        } catch (e) {}
+      }
+
+      setStatus('empty', 'در انتظار اجرای GitHub Actions');
+      renderAll();
+      showToast('فایل data/teams_last5.json هنوز پر نشده است. اکشن گیت‌هاب را اجرا کنید یا یک CSV آپلود کنید.', 'warn');
+    }
+
+    function populateLeagueSelect() {
+      const sel = document.getElementById('filter-league');
+      const cur = state.selectedLeague;
+      const opts = ['<option value="ALL">همه لیگ‌های موجود (رتبه‌بندی سراسری)</option>'];
+      state.leagues.forEach(lg => {
+        opts.push(`<option value="${lg.code}">${lg.name} (${lg.code}) — ${lg.teamCount} تیم</option>`);
+      });
+      sel.innerHTML = opts.join('');
+      sel.value = Array.from(sel.options).some(o => o.value === cur) ? cur : 'ALL';
+      state.selectedLeague = sel.value;
+    }
+
+    function getFilteredSortedTeams() {
+      const q = state.search.trim().toLowerCase();
+      const filtered = state.teams.filter(t => {
+        if (state.selectedLeague !== 'ALL' && t.leagueCode !== state.selectedLeague) return false;
+        if (state.onlyFull5 && t.matchesCount < 5) return false;
+        if (q && !`${t.team} ${t.leagueName} ${t.leagueCode}`.toLowerCase().includes(q)) return false;
+        return true;
+      });
+
+      filtered.sort((a, b) => {
+        switch (state.sortBy) {
+          case 'teamYc5_asc': return a.teamYc5 - b.teamYc5 || a.totalYc5 - b.totalYc5;
+          case 'totalYc5_desc': return b.totalYc5 - a.totalYc5 || b.teamYc5 - a.teamYc5;
+          case 'totalYc5_asc': return a.totalYc5 - b.totalYc5 || a.teamYc5 - b.teamYc5;
+          case 'oppYc5_desc': return b.oppYc5 - a.oppYc5 || b.totalYc5 - a.totalYc5;
+          case 'latestDate_desc': return (b.latestDate || '').localeCompare(a.latestDate || '');
+          case 'teamYc5_desc':
+          default:
+            return b.teamYc5 - a.teamYc5 || b.totalYc5 - a.totalYc5;
+        }
+      });
+      return filtered;
+    }
+
+    function renderAll() {
+      const list = getFilteredSortedTeams();
+
+      // KPIs
+      document.getElementById('kpi-leagues').textContent = String(state.leagues.length);
+      document.getElementById('kpi-teams').textContent = String(list.length);
+      document.getElementById('table-count-label').textContent = `${list.length} تیم`;
+
+      if (list.length > 0) {
+        const topByCards = [...list].sort((a, b) => b.teamYc5 - a.teamYc5)[0];
+        document.getElementById('kpi-top-team').textContent = `${topByCards.team} (${topByCards.teamYc5} کارت)`;
+        const latest = list.reduce((mx, t) => (t.latestDate > mx ? t.latestDate : mx), '');
+        document.getElementById('kpi-latest-date').textContent = latest || '---';
+      } else {
+        document.getElementById('kpi-top-team').textContent = '---';
+        document.getElementById('kpi-latest-date').textContent = '---';
+      }
+
+      const tbody = document.getElementById('teams-tbody');
+      if (list.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="6" class="py-10 px-4 text-center text-slate-400">هنوز داده‌ای بارگذاری نشده است. پس از اجرای اکشن <strong>Update Last-5 Yellow Cards</strong> در گیت‌هاب (یا آپلود یک فایل CSV)، لیست تمام تیم‌ها اینجا نمایش داده می‌شود.</td></tr>`;
+        renderInspector(null);
+        return;
+      }
+
+      if (!list.some(t => t.id === state.selectedTeamId)) {
+        state.selectedTeamId = list[0].id;
+      }
+
+      tbody.innerHTML = list.map((t, idx) => {
+        const isSel = t.id === state.selectedTeamId;
+        const pills = (t.last5 || []).map(m =>
+          `<span title="${m.date} vs ${m.opponent}" class="inline-flex items-center justify-center w-6 h-6 rounded border text-xs font-bold tabular-nums ${getCardColor(m.teamYc)}">${m.teamYc}</span>`
+        ).join('');
+
+        return `
+          <tr data-tid="${t.id}" class="team-row cursor-pointer transition hover:bg-slate-800/60 ${isSel ? 'bg-amber-500/10' : ''}">
+            <td class="py-2.5 px-2.5 text-slate-400 tabular-nums">${idx + 1}</td>
+            <td class="py-2.5 px-2.5">
+              <div class="font-bold text-white">${t.team}</div>
+              <div class="text-slate-400 text-[11px]">${t.leagueName} (${t.leagueCode})</div>
+            </td>
+            <td class="py-2.5 px-2.5 text-center">
+              <span class="inline-block px-2.5 py-1 rounded-lg bg-amber-500/15 border border-amber-500/40 text-amber-300 font-bold tabular-nums">${t.teamYc5}</span>
+            </td>
+            <td class="py-2.5 px-2.5 text-center">
+              <span class="font-semibold text-rose-300 tabular-nums">${t.totalYc5}</span>
+              <span class="text-slate-500 text-[11px] block tabular-nums">(${t.avgTotalYc}/بازی)</span>
+            </td>
+            <td class="py-2.5 px-2.5">
+              <div class="flex items-center justify-center gap-1" dir="ltr">${pills}</div>
+            </td>
+            <td class="py-2.5 px-2.5 text-left text-emerald-400 tabular-nums whitespace-nowrap" dir="ltr">${t.latestDate}</td>
+          </tr>
+        `;
+      }).join('');
+
+      tbody.querySelectorAll('.team-row').forEach(row => {
+        row.addEventListener('click', () => {
+          state.selectedTeamId = row.dataset.tid;
+          renderAll();
+        });
+      });
+
+      const activeTeam = list.find(t => t.id === state.selectedTeamId) || list[0];
+      renderInspector(activeTeam);
+    }
+
+    function renderInspector(team) {
+      if (!team) {
+        document.getElementById('ins-team').textContent = 'تیمی انتخاب نشده';
+        document.getElementById('ins-meta').textContent = '---';
+        document.getElementById('ins-season').textContent = '---';
+        document.getElementById('ins-team-yc').textContent = '0';
+        document.getElementById('ins-team-avg').textContent = 'میانگین: 0';
+        document.getElementById('ins-opp-yc').textContent = '0';
+        document.getElementById('ins-total-yc').textContent = '0';
+        document.getElementById('ins-total-avg').textContent = 'میانگین: 0';
+        document.getElementById('ins-date-span').textContent = '---';
+        document.getElementById('ins-matches-body').innerHTML = '';
+        return;
+      }
+
+      document.getElementById('ins-team').textContent = team.team;
+      document.getElementById('ins-meta').textContent = `${team.leagueName} (${team.leagueCode}) — ${team.matchesCount} بازی اخیر`;
+      document.getElementById('ins-season').textContent = `فصل ${team.season}`;
+      document.getElementById('ins-team-yc').textContent = String(team.teamYc5);
+      document.getElementById('ins-team-avg').textContent = `میانگین: ${team.avgTeamYc}`;
+      document.getElementById('ins-opp-yc').textContent = String(team.oppYc5);
+      document.getElementById('ins-total-yc').textContent = String(team.totalYc5);
+      document.getElementById('ins-total-avg').textContent = `میانگین: ${team.avgTotalYc}`;
+      document.getElementById('ins-date-span').textContent = `${team.oldestDate}  →  ${team.latestDate}`;
+
+      document.getElementById('ins-matches-body').innerHTML = (team.last5 || []).map(m => `
+        <tr class="hover:bg-slate-800/40">
+          <td class="py-2 px-2 text-emerald-300 tabular-nums whitespace-nowrap" dir="ltr">${m.date}</td>
+          <td class="py-2 px-2">
+            <span class="inline-block text-[10px] px-1.5 py-0.5 rounded ml-1 ${m.venue === 'H' ? 'bg-sky-500/20 text-sky-300' : 'bg-slate-800 text-slate-400'}">${m.venue === 'H' ? 'میزبان' : 'میهمان'}</span>
+            <span class="text-white font-medium">${m.opponent}</span>
+          </td>
+          <td class="py-2 px-2 text-center text-slate-300 tabular-nums" dir="ltr">${m.score}</td>
+          <td class="py-2 px-2 text-center font-bold text-amber-400 tabular-nums">${m.teamYc}</td>
+          <td class="py-2 px-2 text-center font-semibold text-rose-300 tabular-nums">${m.totalYc}</td>
+        </tr>
+      `).join('');
+    }
+
+    // Local CSV Parser for instant offline testing of football-data.co.uk CSVs
+    function parseUploadedCSV(text, fileName) {
+      const lines = text.replace(/^\uFEFF/, '').split(/\r?\n/).filter(l => l.trim());
+      if (lines.length < 2) {
+        showToast('فایل CSV معتبر نیست.', 'error');
+        return;
+      }
+      const headers = lines[0].split(',').map(h => h.trim());
+      const idx = name => headers.indexOf(name);
+      const iDate = idx('Date'), iHome = idx('HomeTeam'), iAway = idx('AwayTeam');
+      const iHG = idx('FTHG'), iAG = idx('FTAG'), iHY = idx('HY'), iAY = idx('AY'), iDiv = idx('Div');
+
+      if (iDate < 0 || iHome < 0 || iAway < 0 || iHY < 0 || iAY < 0) {
+        showToast('ستون‌های Date / HomeTeam / AwayTeam / HY / AY در این CSV یافت نشد.', 'error');
+        return;
+      }
+
+      const teamMap = {};
+      let divCode = fileName.replace(/\.csv$/i, '').toUpperCase() || 'CSV';
+
+      for (let r = 1; r < lines.length; r++) {
+        const cols = lines[r].split(',');
+        const home = (cols[iHome] || '').trim();
+        const away = (cols[iAway] || '').trim();
+        const hy = parseInt(cols[iHY], 10);
+        const ay = parseInt(cols[iAY], 10);
+        const hg = parseInt(cols[iHG], 10);
+        const ag = parseInt(cols[iAG], 10);
+        if (!home || !away || isNaN(hy) || isNaN(ay) || isNaN(hg) || isNaN(ag)) continue;
+        if (iDiv >= 0 && cols[iDiv]) divCode = cols[iDiv].trim();
+
+        const parts = (cols[iDate] || '').trim().split('/');
+        if (parts.length !== 3) continue;
+        const dd = parts[0].padStart(2, '0');
+        const mm = parts[1].padStart(2, '0');
+        const yyyy = parts[2].length === 2 ? `20${parts[2]}` : parts[2];
+        const iso = `${yyyy}-${mm}-${dd}`;
+        const ts = Date.parse(iso);
+        if (isNaN(ts)) continue;
+
+        (teamMap[home] = teamMap[home] || []).push({ ts, date: iso, opponent: away, venue: 'H', score: `${hg}-${ag}`, teamYc: hy, oppYc: ay, totalYc: hy + ay });
+        (teamMap[away] = teamMap[away] || []).push({ ts, date: iso, opponent: home, venue: 'A', score: `${ag}-${hg}`, teamYc: ay, oppYc: hy, totalYc: hy + ay });
+      }
+
+      const parsedTeams = Object.entries(teamMap).map(([team, arr]) => {
+        arr.sort((a, b) => b.ts - a.ts);
+        const last5 = arr.slice(0, 5);
+        const n = last5.length;
+        const teamYc5 = last5.reduce((s, m) => s + m.teamYc, 0);
+        const oppYc5 = last5.reduce((s, m) => s + m.oppYc, 0);
+        const totalYc5 = last5.reduce((s, m) => s + m.totalYc, 0);
+        return {
+          id: `${divCode}-${team.toLowerCase().replace(/\s+/g, '-')}`,
+          team, leagueCode: divCode, leagueName: `فایل ${divCode}`, country: 'CSV', season: 'آپلودی',
+          matchesCount: n, teamYc5, oppYc5, totalYc5,
+          avgTeamYc: Number((teamYc5 / n).toFixed(2)),
+          avgTotalYc: Number((totalYc5 / n).toFixed(2)),
+          latestDate: last5[0].date, oldestDate: last5[n - 1].date, last5
+        };
+      });
+
+      if (parsedTeams.length === 0) {
+        showToast('هیچ مسابقه دارای آمار کارت زرد در این فایل پیدا نشد.', 'warn');
+        return;
+      }
+
+      state.teams = parsedTeams;
+      state.leagues = [{ code: divCode, name: `فایل ${divCode}`, teamCount: parsedTeams.length }];
+      state.selectedLeague = 'ALL';
+      state.selectedTeamId = parsedTeams[0].id;
+      setStatus('ok', `CSV بارگذاری شد (${parsedTeams.length} تیم)`);
+      populateLeagueSelect();
+      renderAll();
+      closeModal();
+      showToast(`${parsedTeams.length} تیم از فایل ${fileName} با ۵ بازی اخیر دقیق استخراج شد.`, 'success');
+    }
+
+    function openModal() {
+      document.getElementById('in-repo-slug').value = state.repoSlug;
+      const m = document.getElementById('modal-csv');
+      m.classList.remove('hidden');
+      m.classList.add('flex');
+    }
+    function closeModal() {
+      const m = document.getElementById('modal-csv');
+      m.classList.add('hidden');
+      m.classList.remove('flex');
+    }
+
+    document.getElementById('filter-league').addEventListener('change', e => { state.selectedLeague = e.target.value; renderAll(); });
+    document.getElementById('sort-by').addEventListener('change', e => { state.sortBy = e.target.value; renderAll(); });
+    document.getElementById('search-team').addEventListener('input', e => { state.search = e.target.value; renderAll(); });
+    document.getElementById('only-full-5').addEventListener('change', e => { state.onlyFull5 = e.target.checked; renderAll(); });
+    document.getElementById('btn-refresh').addEventListener('click', loadData);
+    document.getElementById('btn-open-csv').addEventListener('click', openModal);
+    document.getElementById('btn-close-csv').addEventListener('click', closeModal);
+
+    document.getElementById('btn-save-repo').addEventListener('click', () => {
+      const val = document.getElementById('in-repo-slug').value.trim();
+      if (!val || !val.includes('/')) {
+        showToast('فرمت صحیح مخزن: username/repo-name', 'warn');
+        return;
+      }
+      state.repoSlug = val;
+      try { localStorage.setItem('last5_repo_slug', val); } catch (e) {}
+      closeModal();
+      loadData();
+    });
+
+    document.getElementById('in-csv-file').addEventListener('change', e => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = ev => parseUploadedCSV(String(ev.target?.result || ''), file.name);
+      reader.readAsText(file);
+    });
+
+    loadData();
+  </script>
+</body>
+</html>
