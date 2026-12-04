@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-04T02:07:05Z",
+  "updatedAt": "2026-12-04T13:14:47Z",
   "source": "football-data.co.uk",
   "leagueCount": 22,
   "teamCount": 398,
@@ -10,7 +10,7 @@
       "country": "England",
       "season": "2627",
       "teamCount": 20,
-      "latestDate": "2026-12-02"
+      "latestDate": "2026-12-03"
     },
     {
       "code": "E1",
@@ -9162,79 +9162,6 @@
       ]
     },
     {
-      "id": "E0-tottenham",
-      "team": "Tottenham",
-      "leagueCode": "E0",
-      "leagueName": "لیگ برتر انگلیس",
-      "country": "England",
-      "season": "2627",
-      "matchesCount": 5,
-      "teamYc5": 12,
-      "oppYc5": 9,
-      "totalYc5": 21,
-      "avgTeamYc": 2.4,
-      "avgTotalYc": 4.2,
-      "latestDate": "2026-11-29",
-      "oldestDate": "2026-10-24",
-      "last5": [
-        {
-          "date": "2026-11-29",
-          "time": "14:05",
-          "opponent": "Sunderland",
-          "venue": "A",
-          "score": "2-0",
-          "teamYc": 2,
-          "oppYc": 2,
-          "totalYc": 4,
-          "referee": "P Bankes"
-        },
-        {
-          "date": "2026-11-21",
-          "time": "15:00",
-          "opponent": "Ipswich",
-          "venue": "H",
-          "score": "2-0",
-          "teamYc": 4,
-          "oppYc": 1,
-          "totalYc": 5,
-          "referee": "R Jones"
-        },
-        {
-          "date": "2026-11-07",
-          "time": "12:30",
-          "opponent": "Leeds",
-          "venue": "A",
-          "score": "0-1",
-          "teamYc": 2,
-          "oppYc": 1,
-          "totalYc": 3,
-          "referee": "J Brooks"
-        },
-        {
-          "date": "2026-10-31",
-          "time": "17:30",
-          "opponent": "Crystal Palace",
-          "venue": "H",
-          "score": "2-0",
-          "teamYc": 1,
-          "oppYc": 1,
-          "totalYc": 2,
-          "referee": "M Oliver"
-        },
-        {
-          "date": "2026-10-24",
-          "time": "17:30",
-          "opponent": "Chelsea",
-          "venue": "A",
-          "score": "2-0",
-          "teamYc": 3,
-          "oppYc": 4,
-          "totalYc": 7,
-          "referee": "C Kavanagh"
-        }
-      ]
-    },
-    {
       "id": "D1-union-berlin",
       "team": "Union Berlin",
       "leagueCode": "D1",
@@ -13907,6 +13834,79 @@
       ]
     },
     {
+      "id": "E0-fulham",
+      "team": "Fulham",
+      "leagueCode": "E0",
+      "leagueName": "لیگ برتر انگلیس",
+      "country": "England",
+      "season": "2627",
+      "matchesCount": 5,
+      "teamYc5": 10,
+      "oppYc5": 13,
+      "totalYc5": 23,
+      "avgTeamYc": 2.0,
+      "avgTotalYc": 4.6,
+      "latestDate": "2026-12-03",
+      "oldestDate": "2026-10-31",
+      "last5": [
+        {
+          "date": "2026-12-03",
+          "time": "20:00",
+          "opponent": "Tottenham",
+          "venue": "A",
+          "score": "1-1",
+          "teamYc": 2,
+          "oppYc": 1,
+          "totalYc": 3,
+          "referee": "P Tierney"
+        },
+        {
+          "date": "2026-11-29",
+          "time": "14:05",
+          "opponent": "Bournemouth",
+          "venue": "H",
+          "score": "1-2",
+          "teamYc": 2,
+          "oppYc": 5,
+          "totalYc": 7,
+          "referee": "S Attwell"
+        },
+        {
+          "date": "2026-11-21",
+          "time": "12:30",
+          "opponent": "Man City",
+          "venue": "A",
+          "score": "1-1",
+          "teamYc": 3,
+          "oppYc": 1,
+          "totalYc": 4,
+          "referee": "T Bramall"
+        },
+        {
+          "date": "2026-11-07",
+          "time": "15:00",
+          "opponent": "Newcastle",
+          "venue": "H",
+          "score": "1-1",
+          "teamYc": 0,
+          "oppYc": 5,
+          "totalYc": 5,
+          "referee": "R Jones"
+        },
+        {
+          "date": "2026-10-31",
+          "time": "20:00",
+          "opponent": "Aston Villa",
+          "venue": "A",
+          "score": "1-1",
+          "teamYc": 3,
+          "oppYc": 1,
+          "totalYc": 4,
+          "referee": "S Barrott"
+        }
+      ]
+    },
+    {
       "id": "I2-sampdoria",
       "team": "Sampdoria",
       "leagueCode": "I2",
@@ -14268,79 +14268,6 @@
           "oppYc": 2,
           "totalYc": 4,
           "referee": ""
-        }
-      ]
-    },
-    {
-      "id": "E0-fulham",
-      "team": "Fulham",
-      "leagueCode": "E0",
-      "leagueName": "لیگ برتر انگلیس",
-      "country": "England",
-      "season": "2627",
-      "matchesCount": 5,
-      "teamYc5": 10,
-      "oppYc5": 12,
-      "totalYc5": 22,
-      "avgTeamYc": 2.0,
-      "avgTotalYc": 4.4,
-      "latestDate": "2026-11-29",
-      "oldestDate": "2026-10-24",
-      "last5": [
-        {
-          "date": "2026-11-29",
-          "time": "14:05",
-          "opponent": "Bournemouth",
-          "venue": "H",
-          "score": "1-2",
-          "teamYc": 2,
-          "oppYc": 5,
-          "totalYc": 7,
-          "referee": "S Attwell"
-        },
-        {
-          "date": "2026-11-21",
-          "time": "12:30",
-          "opponent": "Man City",
-          "venue": "A",
-          "score": "1-1",
-          "teamYc": 3,
-          "oppYc": 1,
-          "totalYc": 4,
-          "referee": "T Bramall"
-        },
-        {
-          "date": "2026-11-07",
-          "time": "15:00",
-          "opponent": "Newcastle",
-          "venue": "H",
-          "score": "1-1",
-          "teamYc": 0,
-          "oppYc": 5,
-          "totalYc": 5,
-          "referee": "R Jones"
-        },
-        {
-          "date": "2026-10-31",
-          "time": "20:00",
-          "opponent": "Aston Villa",
-          "venue": "A",
-          "score": "1-1",
-          "teamYc": 3,
-          "oppYc": 1,
-          "totalYc": 4,
-          "referee": "S Barrott"
-        },
-        {
-          "date": "2026-10-24",
-          "time": "15:00",
-          "opponent": "Coventry",
-          "venue": "A",
-          "score": "1-0",
-          "teamYc": 2,
-          "oppYc": 0,
-          "totalYc": 2,
-          "referee": "A Herczeg"
         }
       ]
     },
@@ -16677,6 +16604,79 @@
           "oppYc": 1,
           "totalYc": 2,
           "referee": "P Stuart"
+        }
+      ]
+    },
+    {
+      "id": "E0-tottenham",
+      "team": "Tottenham",
+      "leagueCode": "E0",
+      "leagueName": "لیگ برتر انگلیس",
+      "country": "England",
+      "season": "2627",
+      "matchesCount": 5,
+      "teamYc5": 10,
+      "oppYc5": 7,
+      "totalYc5": 17,
+      "avgTeamYc": 2.0,
+      "avgTotalYc": 3.4,
+      "latestDate": "2026-12-03",
+      "oldestDate": "2026-10-31",
+      "last5": [
+        {
+          "date": "2026-12-03",
+          "time": "20:00",
+          "opponent": "Fulham",
+          "venue": "H",
+          "score": "1-1",
+          "teamYc": 1,
+          "oppYc": 2,
+          "totalYc": 3,
+          "referee": "P Tierney"
+        },
+        {
+          "date": "2026-11-29",
+          "time": "14:05",
+          "opponent": "Sunderland",
+          "venue": "A",
+          "score": "2-0",
+          "teamYc": 2,
+          "oppYc": 2,
+          "totalYc": 4,
+          "referee": "P Bankes"
+        },
+        {
+          "date": "2026-11-21",
+          "time": "15:00",
+          "opponent": "Ipswich",
+          "venue": "H",
+          "score": "2-0",
+          "teamYc": 4,
+          "oppYc": 1,
+          "totalYc": 5,
+          "referee": "R Jones"
+        },
+        {
+          "date": "2026-11-07",
+          "time": "12:30",
+          "opponent": "Leeds",
+          "venue": "A",
+          "score": "0-1",
+          "teamYc": 2,
+          "oppYc": 1,
+          "totalYc": 3,
+          "referee": "J Brooks"
+        },
+        {
+          "date": "2026-10-31",
+          "time": "17:30",
+          "opponent": "Crystal Palace",
+          "venue": "H",
+          "score": "2-0",
+          "teamYc": 1,
+          "oppYc": 1,
+          "totalYc": 2,
+          "referee": "M Oliver"
         }
       ]
     },
