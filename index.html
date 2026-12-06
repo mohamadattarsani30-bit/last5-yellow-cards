@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>آمار کارت زرد ۵ بازی اخیر تیم‌ها | football-data.co.uk</title>
+  <title>آمار کارت زرد ۱۰ بازی اخیر تیم‌ها | football-data.co.uk</title>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <style>
     body {
@@ -34,7 +34,7 @@
           <div class="w-4 h-6 rounded-sm bg-yellow-400 -rotate-6 shadow-md shadow-yellow-400/40"></div>
         </div>
         <div>
-          <h1 class="text-base sm:text-lg font-bold text-white leading-tight">رتبه‌بندی کارت زرد ۵ بازی اخیر تیم‌ها</h1>
+          <h1 class="text-base sm:text-lg font-bold text-white leading-tight">رتبه‌بندی کارت زرد ۱۰ بازی اخیر تیم‌ها</h1>
           <p class="text-xs text-slate-400">منبع مستقیم: football-data.co.uk (همه لیگ‌های دارای آمار کارت زرد با تاریخ دقیق)</p>
         </div>
       </div>
@@ -66,7 +66,7 @@
         <div id="kpi-teams" class="text-2xl font-bold text-amber-400 mt-0.5 tabular-nums">0</div>
       </div>
       <div class="card-surface rounded-xl p-3">
-        <div class="text-xs text-slate-400">پرکارت‌ترین تیم (۵ بازی اخیر)</div>
+        <div class="text-xs text-slate-400">پرکارت‌ترین تیم (۱۰ بازی اخیر)</div>
         <div id="kpi-top-team" class="text-sm font-bold text-rose-400 mt-1.5 truncate">---</div>
       </div>
       <div class="card-surface rounded-xl p-3">
@@ -87,8 +87,8 @@
       <div class="lg:col-span-4">
         <label for="sort-by" class="block text-xs text-slate-400 mb-1">مرتب‌سازی بر اساس</label>
         <select id="sort-by" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-slate-100 focus:outline-none focus:border-amber-400">
-          <option value="teamYc5_desc">بیشترین کارت زرد خود تیم (۵ بازی اخیر)</option>
-          <option value="teamYc5_asc">کمترین کارت زرد خود تیم (۵ بازی اخیر)</option>
+          <option value="teamYc5_desc">بیشترین کارت زرد خود تیم (۱۰ بازی اخیر)</option>
+          <option value="teamYc5_asc">کمترین کارت زرد خود تیم (۱۰ بازی اخیر)</option>
           <option value="totalYc5_desc">بیشترین کل کارت زرد بازی (تیم + حریف)</option>
           <option value="totalYc5_asc">کمترین کل کارت زرد بازی (تیم + حریف)</option>
           <option value="oppYc5_desc">بیشترین کارت زرد حریفان مقابل این تیم</option>
@@ -104,17 +104,17 @@
       <div class="lg:col-span-2 flex items-end h-full pt-4">
         <label class="inline-flex items-center gap-2 text-xs text-slate-300 cursor-pointer select-none">
           <input id="only-full-5" type="checkbox" checked class="w-4 h-4 accent-amber-400 rounded">
-          <span>فقط ۵ بازی کامل</span>
+          <span>فقط ۱۰ بازی کامل</span>
         </label>
       </div>
     </section>
 
-    <!-- Main Layout: Teams Table + Exact 5-Match Date Inspector -->
+    <!-- Main Layout -->
     <section class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
       <!-- Ranked Table -->
       <div class="lg:col-span-7 card-surface rounded-xl overflow-hidden">
         <div class="px-4 py-2.5 border-b border-slate-800 flex items-center justify-between text-xs text-slate-400">
-          <span>برای مشاهده تاریخ دقیق ۵ بازی اخیر، روی هر تیم بزنید</span>
+          <span>برای مشاهده تاریخ دقیق ۱۰ بازی اخیر، روی هر تیم بزنید</span>
           <span id="table-count-label" class="tabular-nums">0 تیم</span>
         </div>
         <div class="overflow-x-auto custom-scroll max-h-[68vh]">
@@ -123,9 +123,9 @@
               <tr>
                 <th class="py-2.5 px-2.5 font-medium">#</th>
                 <th class="py-2.5 px-2.5 font-medium">تیم و لیگ</th>
-                <th class="py-2.5 px-2.5 font-medium text-center">کارت تیم (۵ بازی)</th>
+                <th class="py-2.5 px-2.5 font-medium text-center">کارت تیم (۱۰ بازی)</th>
                 <th class="py-2.5 px-2.5 font-medium text-center">کل کارت بازی</th>
-                <th class="py-2.5 px-2.5 font-medium text-center">روند ۵ بازی (جدید ← قدیم)</th>
+                <th class="py-2.5 px-2.5 font-medium text-center">روند ۱۰ بازی (جدید ← قدیم)</th>
                 <th class="py-2.5 px-2.5 font-medium text-left">آخرین بازی</th>
               </tr>
             </thead>
@@ -134,11 +134,11 @@
         </div>
       </div>
 
-      <!-- Selected Team 5-Match Inspector -->
+      <!-- Selected Team 10-Match Inspector -->
       <div class="lg:col-span-5 card-surface rounded-xl p-4 lg:sticky lg:top-20">
         <div class="flex items-start justify-between gap-2 pb-3 border-b border-slate-800">
           <div>
-            <div class="text-xs text-amber-400 font-medium">جزئیات دقیق ۵ بازی اخیر (مرتب‌شده بر اساس تاریخ)</div>
+            <div class="text-xs text-amber-400 font-medium">جزئیات دقیق ۱۰ بازی اخیر (مرتب‌شده بر اساس تاریخ)</div>
             <h2 id="ins-team" class="text-base font-bold text-white mt-0.5">یک تیم را انتخاب کنید</h2>
             <div id="ins-meta" class="text-xs text-slate-400 mt-0.5">---</div>
           </div>
@@ -154,7 +154,7 @@
           <div class="bg-slate-900/90 rounded-lg p-2.5 text-center border border-slate-800">
             <div class="text-xs text-slate-400">کارت حریفان</div>
             <div id="ins-opp-yc" class="text-xl font-bold text-sky-400 mt-0.5 tabular-nums">0</div>
-            <div class="text-xs text-slate-500">در ۵ بازی اخیر</div>
+            <div class="text-xs text-slate-500">در ۱۰ بازی اخیر</div>
           </div>
           <div class="bg-slate-900/90 rounded-lg p-2.5 text-center border border-slate-800">
             <div class="text-xs text-slate-400">کل کارت مسابقات</div>
@@ -164,7 +164,7 @@
         </div>
 
         <div class="text-xs text-slate-400 mb-2 flex items-center justify-between">
-          <span>بازه تاریخ دقیق ۵ بازی اخیر:</span>
+          <span>بازه تاریخ دقیق ۱۰ بازی اخیر:</span>
           <span id="ins-date-span" class="text-emerald-400 font-medium tabular-nums" dir="ltr">---</span>
         </div>
 
@@ -203,7 +203,7 @@
 
         <div class="bg-slate-900/90 p-3 rounded-xl border border-slate-800 space-y-2">
           <div class="font-semibold text-emerald-400">۲. آپلود مستقیم فایل CSV از football-data.co.uk (تست آفلاین)</div>
-          <p class="text-slate-400">اگر فایل CSV یک لیگ (مثلاً E0.csv یا SP1.csv) را روی گوشی دارید، مستقیم اینجا انتخاب کنید تا ۵ بازی اخیر هر تیم با تاریخ دقیق محاسبه شود.</p>
+          <p class="text-slate-400">اگر فایل CSV یک لیگ (مثلاً E0.csv یا SP1.csv) را روی گوشی دارید، مستقیم اینجا انتخاب کنید تا ۱۰ بازی اخیر هر تیم با تاریخ دقیق محاسبه شود.</p>
           <input id="in-csv-file" type="file" accept=".csv,text/csv" class="w-full text-slate-300 file:ml-2 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:bg-slate-800 file:text-amber-300 file:text-xs">
         </div>
       </div>
@@ -307,7 +307,7 @@
       const q = state.search.trim().toLowerCase();
       const filtered = state.teams.filter(t => {
         if (state.selectedLeague !== 'ALL' && t.leagueCode !== state.selectedLeague) return false;
-        if (state.onlyFull5 && t.matchesCount < 5) return false;
+        if (state.onlyFull5 && t.matchesCount < 10) return false;
         if (q && !`${t.team} ${t.leagueName} ${t.leagueCode}`.toLowerCase().includes(q)) return false;
         return true;
       });
@@ -330,7 +330,6 @@
     function renderAll() {
       const list = getFilteredSortedTeams();
 
-      // KPIs
       document.getElementById('kpi-leagues').textContent = String(state.leagues.length);
       document.getElementById('kpi-teams').textContent = String(list.length);
       document.getElementById('table-count-label').textContent = `${list.length} تیم`;
@@ -358,7 +357,7 @@
 
       tbody.innerHTML = list.map((t, idx) => {
         const isSel = t.id === state.selectedTeamId;
-        const pills = (t.last5 || []).map(m =>
+        const pills = (t.last10 || t.last5 || []).map(m =>
           `<span title="${m.date} vs ${m.opponent}" class="inline-flex items-center justify-center w-6 h-6 rounded border text-xs font-bold tabular-nums ${getCardColor(m.teamYc)}">${m.teamYc}</span>`
         ).join('');
 
@@ -377,7 +376,7 @@
               <span class="text-slate-500 text-[11px] block tabular-nums">(${t.avgTotalYc}/بازی)</span>
             </td>
             <td class="py-2.5 px-2.5">
-              <div class="flex items-center justify-center gap-1" dir="ltr">${pills}</div>
+              <div class="flex flex-wrap items-center justify-center gap-1 max-w-[165px] mx-auto" dir="ltr">${pills}</div>
             </td>
             <td class="py-2.5 px-2.5 text-left text-emerald-400 tabular-nums whitespace-nowrap" dir="ltr">${t.latestDate}</td>
           </tr>
@@ -420,7 +419,7 @@
       document.getElementById('ins-total-avg').textContent = `میانگین: ${team.avgTotalYc}`;
       document.getElementById('ins-date-span').textContent = `${team.oldestDate}  →  ${team.latestDate}`;
 
-      document.getElementById('ins-matches-body').innerHTML = (team.last5 || []).map(m => `
+      document.getElementById('ins-matches-body').innerHTML = (team.last10 || team.last5 || []).map(m => `
         <tr class="hover:bg-slate-800/40">
           <td class="py-2 px-2 text-emerald-300 tabular-nums whitespace-nowrap" dir="ltr">${m.date}</td>
           <td class="py-2 px-2">
@@ -434,7 +433,6 @@
       `).join('');
     }
 
-    // Local CSV Parser for instant offline testing of football-data.co.uk CSVs
     function parseUploadedCSV(text, fileName) {
       const lines = text.replace(/^\uFEFF/, '').split(/\r?\n/).filter(l => l.trim());
       if (lines.length < 2) {
@@ -480,7 +478,7 @@
 
       const parsedTeams = Object.entries(teamMap).map(([team, arr]) => {
         arr.sort((a, b) => b.ts - a.ts);
-        const last5 = arr.slice(0, 5);
+        const last5 = arr.slice(0, 10);
         const n = last5.length;
         const teamYc5 = last5.reduce((s, m) => s + m.teamYc, 0);
         const oppYc5 = last5.reduce((s, m) => s + m.oppYc, 0);
@@ -508,7 +506,7 @@
       populateLeagueSelect();
       renderAll();
       closeModal();
-      showToast(`${parsedTeams.length} تیم از فایل ${fileName} با ۵ بازی اخیر دقیق استخراج شد.`, 'success');
+      showToast(`${parsedTeams.length} تیم از فایل ${fileName} با ۱۰ بازی اخیر دقیق استخراج شد.`, 'success');
     }
 
     function openModal() {
