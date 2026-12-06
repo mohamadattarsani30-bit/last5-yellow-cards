@@ -6,7 +6,6 @@ import os
 import sys
 import urllib.request
 
-# All 22 main European leagues on football-data.co.uk that publish match statistics (HY/AY)
 LEAGUES = [
     ("E0", "لیگ برتر انگلیس", "England"),
     ("E1", "چمپیونشیپ انگلیس", "England"),
@@ -32,8 +31,8 @@ LEAGUES = [
     ("G1", "سوپرلیگ یونان", "Greece"),
 ]
 
-# Try newest season first so it always pulls the active season on football-data.co.uk
 SEASONS_TO_TRY = ["2627", "2526", "2425"]
+WINDOW_SIZE = 10
 
 
 def fetch_csv_text(url: str) -> str:
@@ -96,7 +95,6 @@ def parse_league_rows(raw_csv: str, div_code: str, league_fa: str, country: str,
         hy = safe_int(row.get("HY"))
         ay = safe_int(row.get("AY"))
 
-        # Require completed match score AND verified yellow card stats
         if fthg is None or ftag is None or hy is None or ay is None:
             continue
 
@@ -137,15 +135,14 @@ def parse_league_rows(raw_csv: str, div_code: str, league_fa: str, country: str,
 
     teams_out = []
     for team_name, mlist in team_matches.items():
-        # Strictly sort by exact match datetime descending (newest first) and slice top 5
         mlist.sort(key=lambda x: x["ts"], reverse=True)
-        last5 = mlist[:5]
-        n = len(last5)
-        team_yc5 = sum(m["teamYc"] for m in last5)
-        opp_yc5 = sum(m["oppYc"] for m in last5)
-        total_yc5 = sum(m["totalYc"] for m in last5)
+        last_n = mlist[:WINDOW_SIZE]
+        n = len(last_n)
+        team_yc = sum(m["teamYc"] for m in last_n)
+        opp_yc = sum(m["oppYc"] for m in last_n)
+        total_yc = sum(m["totalYc"] for m in last_n)
 
-        clean_last5 = [
+        clean_matches = [
             {
                 "date": m["date"],
                 "time": m["time"],
@@ -157,7 +154,7 @@ def parse_league_rows(raw_csv: str, div_code: str, league_fa: str, country: str,
                 "totalYc": m["totalYc"],
                 "referee": m["referee"],
             }
-            for m in last5
+            for m in last_n
         ]
 
         teams_out.append({
@@ -168,14 +165,18 @@ def parse_league_rows(raw_csv: str, div_code: str, league_fa: str, country: str,
             "country": country,
             "season": season,
             "matchesCount": n,
-            "teamYc5": team_yc5,
-            "oppYc5": opp_yc5,
-            "totalYc5": total_yc5,
-            "avgTeamYc": round(team_yc5 / n, 2),
-            "avgTotalYc": round(total_yc5 / n, 2),
-            "latestDate": clean_last5[0]["date"],
-            "oldestDate": clean_last5[-1]["date"],
-            "last5": clean_last5,
+            "teamYc10": team_yc,
+            "oppYc10": opp_yc,
+            "totalYc10": total_yc,
+            "teamYc5": team_yc,
+            "oppYc5": opp_yc,
+            "totalYc5": total_yc,
+            "avgTeamYc": round(team_yc / n, 2),
+            "avgTotalYc": round(total_yc / n, 2),
+            "latestDate": clean_matches[0]["date"],
+            "oldestDate": clean_matches[-1]["date"],
+            "last10": clean_matches,
+            "last5": clean_matches,
         })
 
     return teams_out
@@ -216,12 +217,12 @@ def main() -> None:
         print("[ERROR] No teams fetched from football-data.co.uk!")
         sys.exit(1)
 
-    # Default sort: highest team yellow cards in last 5 matches, then highest total match yellow cards
-    all_teams.sort(key=lambda t: (t["teamYc5"], t["totalYc5"], t["latestDate"]), reverse=True)
+    all_teams.sort(key=lambda t: (t["teamYc10"], t["totalYc10"], t["latestDate"]), reverse=True)
 
     output = {
         "updatedAt": now_utc.strftime("%Y-%m-%dT%H:%M:%SZ"),
         "source": "football-data.co.uk",
+        "windowSize": WINDOW_SIZE,
         "leagueCount": len(leagues_meta),
         "teamCount": len(all_teams),
         "leagues": leagues_meta,
@@ -232,7 +233,7 @@ def main() -> None:
     with open("data/teams_last5.json", "w", encoding="utf-8") as f:
         json.dump(output, f, ensure_ascii=False, indent=2)
 
-    print(f"[SUCCESS] Saved {len(all_teams)} teams across {len(leagues_meta)} leagues to data/teams_last5.json")
+    print(f"[SUCCESS] Saved {len(all_teams)} teams (last {WINDOW_SIZE} matches) across {len(leagues_meta)} leagues")
 
 
 if __name__ == "__main__":
